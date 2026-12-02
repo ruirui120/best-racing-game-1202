@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17343b">
+  <title>Lantern Sound · Twin-Isle Grand Prix</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="race.css">
+  <script src="track.js" defer></script>
+  <script src="car.js" defer></script>
+  <script src="race.js" defer></script>
+  <script src="illustration.js" defer></script>
+  <script src="scenery.js" defer></script>
+  <script src="landmarks.js" defer></script>
+  <script src="render.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="shots.js" defer></script>
+  <script src="controls.js" defer></script>
+</head>
+<body>
+  <main id="stage" aria-label="Lantern Sound racing game" data-phase="title">
+    <canvas id="circuit" width="1280" height="720" aria-label="Two islands, two causeways and a chequered finish gantry on the eastern straight"></canvas>
+    <header class="telemetry" aria-label="Race timing">
+      <div class="race-control"><span class="signal-mark" aria-hidden="true"><i></i></span><span>Race control</span></div>
+      <div class="timing lap"><span>Lap</span><strong><b id="lap">1</b><i>/</i>3</strong></div>
+      <div class="timing position"><span>Position</span><strong><b id="position">6</b><i>/</i>6</strong></div>
+      <div class="timing clock"><span>Race time</span><strong id="time">0:00.00</strong></div>
+      <div class="timing best"><span>Best lap</span><strong id="best">—:—.——</strong></div>
+      <div class="toolbar">
+        <button id="sound" type="button" title="Toggle sound (M)" aria-label="Sound on" aria-pressed="true"><span class="sound-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-text">Sound on</span></button>
+        <button id="pause" type="button" title="Pause or resume (P)" aria-label="Pause race" disabled><span class="pause-icon" aria-hidden="true"></span></button>
+      </div>
+    </header>
+
+    <section id="paddock" class="paper side-panel" aria-label="Paddock">
+      <div class="series"><span class="racing-stripes"></span>Twin-isle grand prix</div>
+      <h1><span>Lantern</span><span>Sound</span></h1>
+      <div class="rule"></div>
+      <div class="choose course-choose">
+        <span class="caption">Circuit</span>
+        <button id="course" type="button" title="Change course direction"><strong id="course-name">Beacon Run</strong><span class="direction-arrow" aria-hidden="true">⇄</span></button>
+        <div class="details" id="course-detail">Outbound · 3 laps · 6 cars</div>
+      </div>
+      <div class="choose garage">
+        <span class="caption">Your chassis</span>
+        <div class="inspection">
+          <button id="car-prev" class="arrow" type="button" aria-label="Previous chassis">‹</button>
+          <canvas id="inspection" width="380" height="146" aria-label="Selected car illustration"></canvas>
+          <button id="car-next" class="arrow" type="button" aria-label="Next chassis">›</button>
+        </div>
+        <div class="car-data"><strong id="car-name">Wick GT</strong><span id="car-trait">Balanced</span></div>
+      </div>
+      <button id="start" class="primary" type="button"><span>Race now</span><kbd>Enter</kbd><span class="start-arrow" aria-hidden="true">↗</span></button>
+    </section>
+
+    <section id="results" class="paper side-panel" aria-label="Race results" hidden>
+      <div class="series"><span class="finish-pattern"></span>Chequered flag</div>
+      <h2>Race<br>result</h2>
+      <div class="placing"><span id="place-ordinal">1st</span><span>of 6<br><b>Starters</b></span></div>
+      <div class="result-times"><div><span>Total time</span><strong id="total-result">—</strong></div><div><span>Best lap</span><strong id="lap-result">—</strong></div></div>
+      <div id="splits" aria-label="Lap times"></div>
+      <button id="again" class="primary" type="button"><span>Race again</span><span class="start-arrow" aria-hidden="true">↗</span></button>
+      <button id="paddock-return" class="text-button" type="button">Back to paddock</button>
+    </section>
+
+    <div id="track-name" class="course-tag" hidden><span class="live-light"></span><span id="track-text">Beacon Run</span><i></i><span id="sector">Sector 1</span></div>
+    <div id="notice" role="status" hidden></div>
+    <div id="count" aria-live="polite" hidden><span>Starting lights</span><div id="lamps"><i></i><i></i><i></i></div><strong id="count-value">3</strong></div>
+    <div id="map-panel" class="device">
+      <div class="map-header"><span>Circuit map</span><span class="chart-key"><i></i>You</span></div>
+      <canvas id="map" width="320" height="158" aria-label="Live minimap of all six cars"></canvas>
+    </div>
+    <div id="speed-panel" class="device" aria-label="Speed and beacon boost">
+      <div class="speed-row"><b id="speed">000</b><span>km/h</span><i id="gear">N</i></div>
+      <div class="boost-caption"><span><i class="bolt">ϟ</i> Beacon boost</span><b id="boost-number">52%</b></div>
+      <div class="charge-track"><div id="charge-fill"></div></div>
+    </div>
+
+    <div id="pause-shade" hidden></div>
+    <section id="pause-menu" class="paper modal" aria-label="Pause menu" hidden>
+      <div class="series"><span class="racing-stripes"></span>Race control</div>
+      <h2>Paused</h2>
+      <p>Steer into the bend and brake before tight turns. Draft close behind a rival or cross a lit charge pad to refill your boost.</p>
+      <button id="resume" class="primary" type="button"><span>Resume race</span><kbd>P</kbd></button>
+      <div class="pause-actions"><button id="restart" class="text-button" type="button">Restart race</button><button id="quit" class="text-button" type="button">Paddock</button></div>
+    </section>
+    <footer class="key-strip" aria-label="Driving controls">
+      <span><kbd>W</kbd><kbd>↑</kbd>Throttle</span>
+      <span><kbd>S</kbd><kbd>↓</kbd>Brake</span>
+      <span><kbd>A D</kbd><kbd>← →</kbd>Steer</span>
+      <span><kbd>Space</kbd>Boost</span>
+      <span><kbd>P</kbd>Pause</span>
+      <button id="view" type="button" title="Switch between tracking and circuit cameras (V)"><kbd>V</kbd><span id="view-text">Camera</span></button>
+    </footer>
+  </main>
+</body>
+</html>
